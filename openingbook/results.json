@@ -1,0 +1,190 @@
+{
+ "games": 4750100,
+ "months": [
+  "2016-01"
+ ],
+ "optimize": {
+  "before": {
+   "point_query_s": 0.27,
+   "files": 5
+  },
+  "after": {
+   "point_query_s": 0.26,
+   "files": 1
+  }
+ },
+ "best_blitz_under_1400": [
+  {
+   "family": "Russian Game",
+   "games": 3636,
+   "white_score": 0.6062981298129813,
+   "draw_rate": 0.02942794279427943
+  },
+  {
+   "family": "Queen's Gambit Accepted",
+   "games": 3077,
+   "white_score": 0.6054598635034124,
+   "draw_rate": 0.03184920376990575
+  },
+  {
+   "family": "Queen's Gambit Refused",
+   "games": 2306,
+   "white_score": 0.6012575888985255,
+   "draw_rate": 0.03252385082393756
+  },
+  {
+   "family": "Alekhine Defense",
+   "games": 2229,
+   "white_score": 0.5776132794975325,
+   "draw_rate": 0.03275011215791835
+  },
+  {
+   "family": "Bishop's Opening",
+   "games": 5129,
+   "white_score": 0.5725287580425034,
+   "draw_rate": 0.025930980697991813
+  },
+  {
+   "family": "Queen's Gambit Declined",
+   "games": 2043,
+   "white_score": 0.5665687714145864,
+   "draw_rate": 0.02887909936368086
+  },
+  {
+   "family": "Philidor Defense #3",
+   "games": 2918,
+   "white_score": 0.5663125428375599,
+   "draw_rate": 0.03461274845784784
+  },
+  {
+   "family": "Philidor Defense",
+   "games": 2756,
+   "white_score": 0.5598693759071117,
+   "draw_rate": 0.036284470246734396
+  }
+ ],
+ "best_blitz_2000_plus": [
+  {
+   "family": "King's Indian Attack",
+   "games": 2239,
+   "white_score": 0.5515855292541313,
+   "draw_rate": 0.06342117016525234
+  },
+  {
+   "family": "Hungarian Opening",
+   "games": 2287,
+   "white_score": 0.5476606908613905,
+   "draw_rate": 0.05815478793178837
+  },
+  {
+   "family": "Zukertort Opening",
+   "games": 4525,
+   "white_score": 0.5469613259668509,
+   "draw_rate": 0.05922651933701657
+  },
+  {
+   "family": "English Opening",
+   "games": 11562,
+   "white_score": 0.5450614080608891,
+   "draw_rate": 0.05708354955889985
+  },
+  {
+   "family": "Queen's Gambit Declined",
+   "games": 5214,
+   "white_score": 0.5433448408131952,
+   "draw_rate": 0.05753739930955121
+  },
+  {
+   "family": "Semi-Slav Defense",
+   "games": 2695,
+   "white_score": 0.5428571428571428,
+   "draw_rate": 0.06233766233766234
+  },
+  {
+   "family": "Queen's Pawn Game",
+   "games": 6936,
+   "white_score": 0.5293396770472895,
+   "draw_rate": 0.06386966551326413
+  },
+  {
+   "family": "Slav Defense",
+   "games": 3966,
+   "white_score": 0.5291225416036308,
+   "draw_rate": 0.06530509329299042
+  }
+ ],
+ "sicilian_by_band": [
+  {
+   "rating_band": 1000,
+   "games": 3800,
+   "white_score": 0.5007894736842106
+  },
+  {
+   "rating_band": 1200,
+   "games": 29893,
+   "white_score": 0.46134546549359384
+  },
+  {
+   "rating_band": 1400,
+   "games": 109151,
+   "white_score": 0.4627213676466546
+  },
+  {
+   "rating_band": 1600,
+   "games": 185968,
+   "white_score": 0.47337714015314464
+  },
+  {
+   "rating_band": 1800,
+   "games": 143553,
+   "white_score": 0.48718243436222164
+  },
+  {
+   "rating_band": 2000,
+   "games": 60620,
+   "white_score": 0.4897558561530848
+  },
+  {
+   "rating_band": 2200,
+   "games": 18795,
+   "white_score": 0.5092045756850226
+  },
+  {
+   "rating_band": 2400,
+   "games": 2869,
+   "white_score": 0.5315440920181248
+  }
+ ],
+ "queens_gambit_by_band": [
+  {
+   "rating_band": 1200,
+   "games": 4049,
+   "white_score": 0.5598913311928871
+  },
+  {
+   "rating_band": 1400,
+   "games": 17286,
+   "white_score": 0.5578792086081222
+  },
+  {
+   "rating_band": 1600,
+   "games": 31033,
+   "white_score": 0.5539909128991718
+  },
+  {
+   "rating_band": 1800,
+   "games": 24603,
+   "white_score": 0.5384505954558387
+  },
+  {
+   "rating_band": 2000,
+   "games": 9504,
+   "white_score": 0.5356691919191919
+  },
+  {
+   "rating_band": 2200,
+   "games": 2090,
+   "white_score": 0.5349282296650718
+  }
+ ]
+}
