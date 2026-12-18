@@ -2,55 +2,72 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpeningBook</title>
 <style>
-:root { color-scheme: light dark; --bg:#fafaf8; --card:#fff; --ink:#1d1d1b; --muted:#6b6b66; --line:#e4e3de; --bar:#3b6fb6; }
-@media (prefers-color-scheme: dark) { :root { --bg:#151514; --card:#1f1f1d; --ink:#ecebe6; --muted:#9a9993; --line:#33332f; --bar:#78a6e8; } }
-* { box-sizing:border-box } body { margin:0; font:15px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--ink) }
-main { max-width:960px; margin:0 auto; padding:36px 20px 70px } h1 { margin:0; font-size:26px } h2 { font-size:17px; margin:0 0 4px }
-.sub, .small { color:var(--muted) } .small { font-size:13px } .row { display:flex; gap:16px; flex-wrap:wrap; align-items:end; margin:20px 0 }
-label { font-size:13px; color:var(--muted); display:block } select, input { font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:8px; padding:6px 10px }
-.grid { display:grid; grid-template-columns:1fr 1fr; gap:16px } @media (max-width:720px) { .grid { grid-template-columns:1fr } }
-.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-top:16px }
-table { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums } th, td { padding:5px 6px; border-bottom:1px solid var(--line); text-align:right } th:first-child, td:first-child { text-align:left }
-th { font-weight:600; color:var(--muted); font-size:12px } .bar { display:inline-block; height:8px; border-radius:0 4px 4px 0; background:var(--bar); vertical-align:middle; margin-right:6px }
-</style></head><body><main>
-<h1>OpeningBook</h1>
-<p class="sub">Which chess openings score best at your rating, from <span id="n"></span> rated Lichess games.</p>
-<div class="row">
- <div><label for="band">Average rating of both players</label><select id="band"></select></div>
- <div><label for="tc">Time control</label><select id="tc"><option>blitz</option><option>bullet</option><option>rapid</option></select></div>
+:root { --paper:#f4ede0; --card:#fbf7ef; --ink:#2a2118; --muted:#76695a; --line:#e2d6c2; --light:#eeeed2; --dark:#769656; --wood:#3b2a1a; --gold:#b58a3c; }
+* { box-sizing:border-box } body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.55 -apple-system,"Segoe UI",system-ui,sans-serif }
+.serif, h1, h2 { font-family:"Iowan Old Style","Palatino","Book Antiqua",Georgia,serif }
+.top { background:var(--wood); color:#f4ede0 } .top .in { max-width:1040px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; gap:12px }
+.logo { font:600 21px/1 "Iowan Old Style","Palatino",Georgia,serif; display:flex; align-items:center; gap:10px } .logo i { font-style:normal; font-size:26px; line-height:1 }
+.board { display:grid; grid-template-columns:repeat(4,8px); margin-left:auto } .board span { width:8px; height:8px } .board span:nth-child(odd) { background:var(--light) } .board span:nth-child(even) { background:var(--dark) }
+.board span:nth-child(n+5):nth-child(-n+8):nth-child(odd) { background:var(--dark) } .board span:nth-child(n+5):nth-child(-n+8):nth-child(even) { background:var(--light) }
+main { max-width:1040px; margin:0 auto; padding:30px 20px 70px }
+h1 { margin:0; font-size:34px; font-weight:600; letter-spacing:-.01em } .lede { color:var(--muted); margin:6px 0 0; max-width:60ch }
+.pick { display:flex; flex-wrap:wrap; gap:22px; margin:24px 0 8px; align-items:end }
+.pick label { display:block; font-size:12px; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); margin-bottom:6px }
+.seg { display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--card) }
+.seg button { font:inherit; border:0; background:none; color:var(--ink); padding:7px 14px; cursor:pointer; text-transform:capitalize } .seg button + button { border-left:1px solid var(--line) }
+.seg button[aria-pressed=true] { background:var(--dark); color:#fff }
+select { font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:8px; padding:7px 12px }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:16px } @media (max-width:760px) { .grid { grid-template-columns:1fr } }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin-top:18px } .grid .card { margin:0 }
+h2 { font-size:21px; font-weight:600; margin:0 0 2px; display:flex; align-items:center; gap:10px } h2 .pc { font-size:26px; line-height:1 } .hint { color:var(--muted); font-size:13px; margin:0 0 10px }
+ol { list-style:none; margin:0; padding:0 } ol li { display:grid; grid-template-columns:22px 1fr auto; gap:10px; align-items:center; padding:9px 0; border-top:1px solid var(--line) } ol li:first-child { border:0 }
+.rank { font:600 15px "Iowan Old Style",Georgia,serif; color:var(--gold) } .name { font-weight:500 } .games { font-size:12px; color:var(--muted) }
+.meter { height:5px; background:var(--line); border-radius:3px; margin-top:5px } .meter i { display:block; height:5px; border-radius:3px; background:var(--dark) }
+.score { font:600 18px "Iowan Old Style",Georgia,serif; font-variant-numeric:tabular-nums }
+table { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums } th, td { padding:8px 6px; border-bottom:1px solid var(--line); text-align:right } th:first-child, td:first-child { text-align:left }
+th { font-weight:600; color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.06em }
+.up { color:#4f7a33 } .down { color:#a0522d } .moves { font-family:ui-monospace,Menlo,monospace; font-size:13px }
+.fine { color:var(--muted); font-size:12px; margin-top:26px }
+</style></head><body>
+<header class="top"><div class="in"><div class="logo"><i>♞</i>OpeningBook</div><div class="board" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div></header>
+<main>
+<h1>What should you play at your level?</h1>
+<p class="lede">The openings that actually score best for players of your rating, from <span id="n"></span> rated games on Lichess.</p>
+<div class="pick">
+ <div><label for="band">Your rating</label><select id="band"></select></div>
+ <div><label>Game speed</label><div class="seg" id="tc"><button aria-pressed="false">bullet</button><button aria-pressed="true">blitz</button><button aria-pressed="false">rapid</button></div></div>
 </div>
 <div class="grid">
- <div class="card"><h2>Best for White</h2><p class="small">White's score: wins plus half the draws.</p><table id="white"></table></div>
- <div class="card"><h2>Best for Black</h2><p class="small">Black's score, the same way.</p><table id="black"></table></div>
+ <section class="card"><h2><span class="pc">♔</span>Playing White</h2><p class="hint">How often White comes out on top, counting a draw as half.</p><ol id="white"></ol></section>
+ <section class="card"><h2><span class="pc">♚</span>Playing Black</h2><p class="hint">The same, from Black's side of the board.</p><ol id="black"></ol></section>
 </div>
-<p class="small" id="note"></p>
-<div class="card"><h2>Share of all games, by month</h2><table id="trends"></table></div>
-<div class="card"><h2>Same moves, different names</h2><p class="small" id="tr"></p><table id="lines"></table></div>
-<div class="card"><h2>One lookup, three table layouts</h2><p class="small">Count and score of B90 games with White rated 2000–2200, median of 5 runs, local Spark.</p><table id="lay"></table></div>
+<section class="card"><h2>Rising and falling</h2><p class="hint">Share of all games that start with each opening.</p><table id="trends"></table></section>
+<section class="card"><h2>One position, many names</h2><p class="hint" id="tr"></p><table id="lines"></table></section>
+<p class="fine">Only openings with enough games to be sure of the result are listed. Game data from database.lichess.org (CC0).</p>
 </main><script>
-const $ = s => document.querySelector(s), pct = x => (x * 100).toFixed(1) + "%", esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const $ = s => document.querySelector(s), pct = x => (x * 100).toFixed(0) + "%", esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 fetch("results.json").then(r => r.json()).then(d => {
-  $("#n").textContent = d.games.toLocaleString() + " (" + d.months.join(", ") + ")";
-  $("#note").textContent = `An opening is listed only when its score is known to within ±${d.margin * 100} points (95% margin), so rare openings don't top the list by luck.`;
+  $("#n").textContent = (d.games / 1e6).toFixed(1) + " million";
   const bands = [...new Set(d.openings.map(o => o.rating_band))].sort((a, b) => a - b);
   $("#band").innerHTML = bands.map(b => `<option value="${b}" ${b === 1600 ? "selected" : ""}>${b}–${b + 199}</option>`).join("");
-  function table(rows, side) {
-    const head = "<tr><th>Opening</th><th>Score</th><th>±</th><th>Draws</th><th>Games</th></tr>";
-    return head + rows.map(o => { const sc = side === "white" ? o.white_score : 1 - o.white_score;
-      return `<tr><td>${esc(o.family)}</td><td><span class="bar" style="width:${Math.max(2, (sc - 0.4) * 300)}px"></span>${pct(sc)}</td><td>${(o.margin * 100).toFixed(1)}</td><td>${pct(o.draw_rate)}</td><td>${o.games.toLocaleString()}</td></tr>`; }).join("");
-  }
+  let tc = "blitz";
+  const list = (rows, side) => rows.map((o, i) => { const sc = side === "white" ? o.white_score : 1 - o.white_score;
+    return `<li><span class="rank">${i + 1}</span><div><div class="name">${esc(o.family.replace(/ #\d+$/, ""))}</div><div class="games">${o.games.toLocaleString()} games</div><div class="meter"><i style="width:${Math.max(4, (sc - .4) / .3 * 100)}%"></i></div></div><span class="score">${pct(sc)}</span></li>`; }).join("");
   function show() {
-    const b = +$("#band").value, tc = $("#tc").value, rows = d.openings.filter(o => o.rating_band === b && o.time_class === tc);
-    $("#white").innerHTML = rows.length ? table([...rows].sort((x, y) => y.white_score - x.white_score).slice(0, 8), "white") : "<tr><td>Not enough games here.</td></tr>";
-    $("#black").innerHTML = rows.length ? table([...rows].sort((x, y) => x.white_score - y.white_score).slice(0, 8), "black") : "<tr><td>Not enough games here.</td></tr>";
+    const b = +$("#band").value, rows = d.openings.filter(o => o.rating_band === b && o.time_class === tc), none = "<li>Not enough games at this level yet.</li>";
+    $("#white").innerHTML = rows.length ? list([...rows].sort((x, y) => y.white_score - x.white_score).slice(0, 6), "white") : none;
+    $("#black").innerHTML = rows.length ? list([...rows].sort((x, y) => x.white_score - y.white_score).slice(0, 6), "black") : none;
   }
-  $("#band").onchange = $("#tc").onchange = show; show();
-  const fams = [...new Set(d.trends.map(t => t.family))];
-  $("#trends").innerHTML = "<tr><th>Opening</th>" + d.months.map(m => `<th>${m}</th>`).join("") + "</tr>" + fams.map(f =>
-    `<tr><td>${esc(f)}</td>` + d.months.map(m => { const t = d.trends.find(t => t.family === f && t.month === m); return `<td>${t ? pct(t.share) : "–"}</td>`; }).join("") + "</tr>").join("");
+  $("#band").onchange = show;
+  document.querySelectorAll("#tc button").forEach(b => b.onclick = () => { document.querySelectorAll("#tc button").forEach(x => x.setAttribute("aria-pressed", x === b)); tc = b.textContent; show(); });
+  show();
+  const year = m => new Date(m + "-15").toLocaleDateString("en-US", {month: "short", year: "numeric"});
+  const fams = [...new Set(d.trends.map(t => t.family))], at = (f, m) => d.trends.find(t => t.family === f && t.month === m)?.share;
+  $("#trends").innerHTML = "<tr><th>Opening</th>" + d.months.map(m => `<th>${year(m)}</th>`).join("") + "<th>Change</th></tr>" + fams.map(f => {
+    const a = at(f, d.months[0]), z = at(f, d.months.at(-1)), ch = a && z ? (z - a) * 100 : 0;
+    return `<tr><td>${esc(f)}</td>` + d.months.map(m => `<td>${at(f, m) ? (at(f, m) * 100).toFixed(1) + "%" : "–"}</td>`).join("") + `<td class="${ch >= 0 ? "up" : "down"}">${ch >= 0 ? "▲" : "▼"} ${Math.abs(ch).toFixed(1)}</td></tr>`; }).join("");
   const tp = d.transpositions;
-  $("#tr").textContent = `${tp.lines_with_several_names} of the ${tp.of_top} most played six-move sequences appear under more than one opening name, so grouping by moves counts them together.`;
-  $("#lines").innerHTML = "<tr><th>First six moves</th><th>Names</th><th>Games</th></tr>" + tp.examples.map(l => `<tr><td>${esc(l.line)}</td><td>${l.names}</td><td>${l.games.toLocaleString()}</td></tr>`).join("");
-  $("#lay").innerHTML = "<tr><th>Layout</th><th>Files</th><th>Query time</th></tr>" + Object.entries(d.layouts).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v.files}</td><td>${(v.query_s * 1000).toFixed(0)} ms</td></tr>`).join("");
+  $("#tr").textContent = `The same first six moves often get filed under different names. Of the ${tp.of_top} most common starts, ${tp.lines_with_several_names} have more than one.`;
+  $("#lines").innerHTML = "<tr><th>First six moves</th><th>Also known as</th><th>Names</th><th>Games</th></tr>" + tp.examples.slice(0, 6).map(l => `<tr><td class="moves">${esc(l.line)}</td><td>${esc(l.example_name.replace(/ #\d+$/, ""))}</td><td>${l.names}</td><td>${l.games.toLocaleString()}</td></tr>`).join("");
 });
 </script></body></html>
