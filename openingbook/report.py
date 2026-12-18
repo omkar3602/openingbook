@@ -1,12 +1,13 @@
 """Answers from the gold tables, and timings of three layouts for the silver table.
 
-    python -m openingbook.report
+    python -m openingbook.report [--no-layouts]     # --no-layouts keeps the last layout timings
 
 Win rates come with a 95% margin of error; an opening is shown only when that margin is within ±2 points,
 rather than above a fixed number of games.
 """
 import json
 import shutil
+import sys
 import time
 from pathlib import Path
 
@@ -18,6 +19,7 @@ from .transform import LAKE
 
 OUT = Path(__file__).parent / "site" / "results.json"
 MARGIN = 0.02
+MIN_GAMES = 2401
 TIME_CLASSES = ["bullet", "blitz", "rapid"]
 
 
@@ -32,7 +34,9 @@ def openings(s):
     """Per opening family, rating band and time class, for the dashboard."""
     g = s.read.format("delta").load(str(LAKE / "gold_opening_stats")).where(F.col("time_class").isin(TIME_CLASSES))
     agg = g.groupBy("family", "rating_band", "time_class").agg(*(F.sum(c).alias(c) for c in ("games", "white_wins", "draws", "black_wins")))
-    rows = with_margin(agg).where(F.col("margin") <= MARGIN).withColumn("draw_rate", F.col("draws") / F.col("games"))
+    # A handful of games that all went one way has zero spread, so the margin alone would let it through:
+    # also require enough games for ±2 points at a 50% score (1.96 * 0.5 / sqrt(n) <= 0.02, so n >= 2,401).
+    rows = with_margin(agg).where((F.col("margin") <= MARGIN) & (F.col("games") >= MIN_GAMES) & (F.col("family") != "?")).withColumn("draw_rate", F.col("draws") / F.col("games"))
     return [r.asDict() for r in rows.select("family", "rating_band", "time_class", "games", "white_score", "margin", "draw_rate").collect()]
 
 
@@ -94,7 +98,7 @@ def main():
     settings(s, True)
     g = s.read.format("delta").load(str(LAKE / "silver_games"))
     out = {"games": g.count(), "months": [r[0] for r in g.select("month").distinct().orderBy("month").collect()], "margin": MARGIN,
-           "layouts": layouts(s), "openings": openings(s), "trends": trends(s), "transpositions": transpositions(s)}
+           "layouts": json.loads(OUT.read_text())["layouts"] if "--no-layouts" in sys.argv else layouts(s), "openings": openings(s), "trends": trends(s), "transpositions": transpositions(s)}
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(out, default=float))
     print(json.dumps({k: out[k] for k in ("games", "months", "layouts")}, indent=1), "\n", json.dumps(out["transpositions"])[:600])

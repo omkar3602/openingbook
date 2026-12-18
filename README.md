@@ -2,6 +2,20 @@
 
 How every chess opening scores at each rating level, from Lichess's public database of rated games, built as a bronze / silver / gold Delta Lake pipeline in PySpark and tuned with before-and-after run times.
 
+![OpeningBook dashboard: best openings for White and Black at 1600–1799 blitz](docs/dashboard.png)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  LI["database.lichess.org<br>monthly .pgn.zst"] -->|streamed, parallel months| B["Bronze<br>Parquet: headers + first 10 moves"]
+  B --> S["Silver: silver_games<br>Delta, partitioned by month<br>replaceWhere per month<br>CHECK constraints"]
+  OP["lichess chess-openings<br>3,865 names"] -->|broadcast join| G
+  S --> G["Gold (Delta)<br>opening_stats, opening_trends, lines"]
+  G --> R["report<br>95% margins, layout timings"] --> D["results.json + dashboard"]
+  S -.-> LAY["layout test<br>Z-ORDER vs liquid clustering"]
+```
+
 ## Pipeline
 
 | Layer | What | How |
@@ -14,7 +28,7 @@ How every chess opening scores at each rating level, from Lichess's public datab
 
 ## What it found (4 months, 2014–2016, 13.2M games)
 
-Win rates carry a 95% margin of error, and an opening is shown only when that margin is within ±2 points: 1,372 opening × rating × time-class rows qualify.
+Win rates carry a 95% margin of error, and an opening is shown only when that margin is within ±2 points: 854 opening × rating × time-class rows qualify (at least 2,401 games each, since a few games that all went one way have no spread).
 
 - Across all ratings from 1000 to 2400, White scores 51–53%. The earlier one-month result ("60%+ under 1400") didn't survive the larger sample and the margin rule.
 - The Sicilian in blitz is a real rating effect: White scores 45.1% at 1200 (±0.5) and 52.6% at 2400 (±1.6).
