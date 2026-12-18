@@ -7,7 +7,9 @@ The compressed month is never saved: it is read from the web, decompressed and p
 import io
 import os
 import sys
+import re
 import time
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import httpx
@@ -31,12 +33,21 @@ def games(lines):
                 game[key] = rest.rstrip().rstrip("]").strip('"')
         elif line.strip() and game:          # the moves line ends the game
             game["Plies"] = line.count(".")    # move numbers, roughly the number of full moves
+            game["Moves10"] = first_moves(line)
             yield game
             game = {}
 
 
+NOISE = re.compile(r"\{[^}]*\}|\d+\.(\.\.)?|[?!]+|1-0|0-1|1/2-1/2|\*")
+
+
+def first_moves(line, n=10):
+    """The first n half-moves in plain SAN, without numbers, clock comments or annotations: 'e4 c5 Nf3 d6 ...'."""
+    return " ".join(NOISE.sub(" ", line).split()[:n])
+
+
 def write(rows, folder, n):
-    table = pa.table({k: [r.get(k) for r in rows] for k in [*KEEP, "Plies"]})
+    table = pa.table({k: [r.get(k) for r in rows] for k in [*KEEP, "Plies", "Moves10"]})
     pq.write_table(table, folder / f"part-{n:04d}.parquet", compression="zstd")
 
 
@@ -81,5 +92,7 @@ class _Raw(io.RawIOBase):
 
 
 if __name__ == "__main__":
-    for m in sys.argv[1:]:
-        month(m)
+    # Months are independent, so several load at once, one process each (parsing, not the download, is the slow part).
+    months = sys.argv[1:]
+    with ProcessPoolExecutor(min(len(months), 4)) as pool:
+        list(pool.map(month, months))

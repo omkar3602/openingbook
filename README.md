@@ -6,33 +6,53 @@ How every chess opening scores at each rating level, from Lichess's public datab
 
 | Layer | What | How |
 |---|---|---|
-| Bronze | One month of games, headers only, as Parquet | `openingbook/ingest.py` streams the compressed month from database.lichess.org and parses it on the fly; the file is never saved |
-| Silver | `silver_games`: finished games with ratings, result, time class, opening family | Delta, partitioned by month |
-| Gold | `gold_opening_stats`: games and white wins / draws / black wins by opening, 200-point rating band and time class, joined to Lichess's 3,865 named openings | Delta |
+| Bronze | Game headers and the first 10 moves, as Parquet | `openingbook/ingest.py` streams each compressed month from database.lichess.org and parses it on the fly (up to 4 months at once); the file is never saved |
+| Silver | `silver_games`: finished rated games with ratings, result, time class, opening family, first moves | Delta, partitioned by month. A month given on the command line is replaced with `replaceWhere` and nothing else is touched. CHECK constraints (ratings 400–3500, valid result) and a duplicate check on game id |
+| Gold | `gold_opening_stats` (opening × 200-point rating band × time class), `gold_opening_trends` (family × month), `gold_lines` (first 6 moves, so transpositions land together) | Delta, joined to Lichess's 3,865 named openings |
 
-## What it found (January 2016, 4.75M games)
+`openingbook/site/index.html` is a small dashboard over the results.
 
-- Blitz under 1400: White scores 60%+ with the Russian Game and the Queen's Gambit Accepted; draws are about 3%.
-- Blitz at 2000+: the best openings score only about 55% for White (King's Indian Attack, English), and draws double to about 6%.
-- The Sicilian gets better for Black up to about 1400 (White 46%) and then worse as ratings rise (53% at 2400).
+## What it found (4 months, 2014–2016, 13.2M games)
 
-## Tuning (local, 4 cores, median of 3 runs)
+Win rates carry a 95% margin of error, and an opening is shown only when that margin is within ±2 points: 1,372 opening × rating × time-class rows qualify.
 
-| Step | Baseline | Tuned | Change |
-|---|---|---|---|
-| Silver (parse, clean, classify) | 18.9 s | 15.6 s | Python UDFs → built-in Spark expressions |
-| Gold (aggregate, join names) | 8.1 s | 2.6 s | adaptive query execution, broadcast join |
-| Gold files written | 200 | 4 | AQE coalesces the 200 shuffle partitions |
-| Whole job | 27.0 s | 18.2 s | about 33% faster |
+- Across all ratings from 1000 to 2400, White scores 51–53%. The earlier one-month result ("60%+ under 1400") didn't survive the larger sample and the margin rule.
+- The Sicilian in blitz is a real rating effect: White scores 45.1% at 1200 (±0.5) and 52.6% at 2400 (±1.6).
+- The Sicilian's share of games grew from 9.7% (Jan 2014) to 11.6% (Jul 2016); the French fell from 7.1% to 6.5%.
+- Of the 200 most played six-move sequences, 161 are filed under more than one opening name: `e4 c5 Nf3 d6 d4 cxd4` alone has 117. Grouping by moves (`gold_lines`) avoids splitting them.
 
-Tried and dropped: repartitioning by month before writing, and Delta's optimized writes; both put one month into a single task here and made silver slower (24–27 s). `OPTIMIZE ... ZORDER BY (eco, white_elo)` changed a lookup from 0.27 s to 0.26 s: one month is only 98 MB, too small for file skipping to matter. That measurement is for Databricks, on a full recent month.
+## Tuning (local, 4 cores)
+
+On 4 months (13.2M games):
+
+| Step | Baseline | Tuned |
+|---|---|---|
+| Silver | 97.6–100.4 s | 76.8–85.0 s |
+| Gold | 37.8–38.7 s | 26.6–31.5 s |
+| Whole job | about 137 s | about 110 s (about 20% faster) |
+| Files written (silver / gold) | 800 / 200 | 100 / 4 |
+| Reloading one month | | 37.6 s, game count unchanged |
+
+The changes: Python UDFs → built-in Spark expressions, adaptive query execution, a broadcast join for opening names, and fewer, larger files. On one month (4.75M games) the job went from 27.0 s to 18.2 s.
+
+Lookup of one opening in a rating range (median of 5):
+
+| Layout | Query | Files |
+|---|---|---|
+| Partitioned by month | 0.69 s | 10 |
+| + `OPTIMIZE ZORDER BY (eco, white_elo)` | 0.33 s | 4 |
+| Liquid clustering on (eco, white_elo) | 0.39 s | 1 |
+
+On one month, Z-ORDER made no difference (0.27 s → 0.26 s); at 13M games it halves the lookup. The layout copies are deleted after the test, since Delta keeps every overwritten version.
+
+Tried and dropped: repartitioning by month before writing, and Delta's optimized writes; both made silver slower.
 
 ## How it runs
 
 ```
-python -m openingbook.ingest 2016-01            # bronze; about 12 minutes a month
-python -m openingbook.transform tuned           # silver and gold (or: baseline)
-python -m openingbook.report                    # findings and the OPTIMIZE timing -> openingbook/results.json
+python -m openingbook.ingest 2016-01 2016-07    # bronze; months load in parallel
+python -m openingbook.transform tuned [month]   # silver and gold (or: baseline); a month replaces only that month
+python -m openingbook.report                    # findings and layout timings -> openingbook/site/results.json
 pytest -q
 ```
 

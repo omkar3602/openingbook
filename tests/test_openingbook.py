@@ -38,3 +38,10 @@ def test_spark_expressions_match_the_python_ones(spark):
     df = spark.createDataFrame(rows, "tc string, name string")
     got = df.select(time_class(df.tc).alias("t"), family(df.name).alias("f")).collect()
     assert [(r.t, r.f) for r in got] == [(_time_class(tc), _family(n)) for tc, n in rows]
+
+
+def test_first_moves_drop_numbers_clocks_and_annotations():
+    from openingbook.ingest import first_moves
+    line = "1. e4 { [%clk 0:03:00] } 1... c5?! { [%eval 0.3] } 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be3 1-0"
+    assert first_moves(line) == "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6"
+    assert first_moves("1. e4 e5 0-1") == "e4 e5"
